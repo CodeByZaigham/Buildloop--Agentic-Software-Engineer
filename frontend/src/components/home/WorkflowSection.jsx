@@ -161,6 +161,63 @@ export default function WorkflowSection() {
               </div>
             ))}
 
+            {/* Branching section */}
+            <div className="flex flex-col items-center gap-6 relative px-4">
+              {/* Branch connectors (SVG) */}
+              <svg
+                className="absolute inset-0 w-full h-full pointer-events-none"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+              >
+                {/* Left branch lines */}
+                <line
+                  x1="0"
+                  y1="50%"
+                  x2="30%"
+                  y2="25%"
+                  stroke="rgba(255,255,255,0.1)"
+                  strokeWidth="1"
+                />
+                <line
+                  x1="0"
+                  y1="50%"
+                  x2="30%"
+                  y2="75%"
+                  stroke="rgba(255,255,255,0.1)"
+                  strokeWidth="1"
+                />
+                {/* Right merge lines */}
+                <line
+                  x1="70%"
+                  y1="25%"
+                  x2="100%"
+                  y2="50%"
+                  stroke="rgba(255,255,255,0.1)"
+                  strokeWidth="1"
+                />
+                <line
+                  x1="70%"
+                  y1="75%"
+                  x2="100%"
+                  y2="50%"
+                  stroke="rgba(255,255,255,0.1)"
+                  strokeWidth="1"
+                />
+              </svg>
+
+              <StepNode step={branchTop} index={2} />
+              <StepNode step={branchBottom} index={3} />
+            </div>
+
+            <Connector />
+
+            {/* Post-branch linear steps */}
+            {postSteps.map((step, i) => (
+              <div key={step.name} className="flex items-center gap-2">
+                <StepNode step={step} index={i + 4} />
+                {i < postSteps.length - 1 && <Connector />}
+              </div>
+            ))}
           </div>
         </div>
 
