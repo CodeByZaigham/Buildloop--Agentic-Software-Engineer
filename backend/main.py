@@ -127,3 +127,17 @@ async def create_project(payload: ProjectCreateRequest) -> ProjectStatusResponse
     state = _initial_state(payload.requirement, project_id)
     cfg = _thread_config(project_id)
     return await asyncio.to_thread(_run_workflow, state, cfg)
+
+
+@app.post("/projects/{project_id}/review", response_model=ProjectStatusResponse)
+async def review_project(project_id: str, payload: ReviewDecisionRequest) -> ProjectStatusResponse:
+    """Resume a run that's paused on human_approval, with either an
+    approval ('approve') or free-text revision feedback."""
+    cfg = _thread_config(project_id)
+    snapshot = workflow_app.get_state(cfg)
+    if not snapshot.values:
+        raise HTTPException(status_code=404, detail="Project not found.")
+    if not snapshot.next:
+        raise HTTPException(status_code=409, detail="This project isn't waiting on a review right now.")
+
+    return await asyncio.to_thread(_run_workflow, Command(resume=payload.feedback), cfg)
