@@ -1,0 +1,33 @@
+# ============================================================
+# Frontend (React / Vite / Node)
+# ============================================================
+Frontend/node_modules/
+**/node_modules/
+Frontend/dist/
+Frontend/.vite/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Frontend env files
+Frontend/.env
+Frontend/.env.*
+!Frontend/.env.example
+
+# ============================================================
+# Editor / OS cruft
+# ============================================================
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# ============================================================
+# Docker itself
+# ============================================================
+Dockerfile*
+docker-compose*.yml
+.dockerignore

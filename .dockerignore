@@ -1,0 +1,9 @@
+# ============================================================
+# Docs / misc (not needed inside the image)
+# ============================================================
+README.md
+*.md
+!requirements.txt
+LICENSE
+
+screenshots/
