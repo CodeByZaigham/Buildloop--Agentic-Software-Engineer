@@ -1,0 +1,17 @@
+services:
+
+  backend:
+    image: codebyzaigham/buildloop-backend:1.0
+    build: ./backend
+    env_file:
+    - ./backend/.env
+    expose:
+      - "8000"
+
+  frontend:
+    image: codebyzaigham/buildloop-frontend:1.0
+    build: ./frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
