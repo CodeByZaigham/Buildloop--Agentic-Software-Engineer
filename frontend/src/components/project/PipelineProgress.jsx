@@ -179,6 +179,54 @@ export default function PipelineProgress({ isActive }) {
                 </AnimatePresence>
               </div>
 
+              {/* Label */}
+              <div className="flex-1 min-w-0">
+                <span
+                  className={`text-sm font-medium transition-colors duration-500 ${
+                    isCompleted
+                      ? 'text-accent-emerald'
+                      : isCurrent
+                      ? 'text-gray-100'
+                      : 'text-gray-600 opacity-40'
+                  }`}
+                >
+                  {stage.label}
+                </span>
+
+                {/* Progress bar for current stage */}
+                {isCurrent && (
+                  <motion.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    className="mt-1.5 w-full h-1 bg-white/5 rounded-full overflow-hidden"
+                  >
+                    <motion.div
+                      className="h-full bg-gradient-to-r from-accent-blue to-accent-cyan rounded-full"
+                      style={{ width: `${stageProgress}%` }}
+                      transition={{ duration: 0.1 }}
+                    />
+                  </motion.div>
+                )}
+              </div>
+
+              {/* Status indicator */}
+              <div className="flex-shrink-0">
+                {isCompleted && (
+                  <span className="text-[10px] font-medium text-accent-emerald/70">Done</span>
+                )}
+                {isCurrent && (
+                  <motion.span
+                    className="text-[10px] font-medium text-accent-blue"
+                    animate={{ opacity: [1, 0.5, 1] }}
+                    transition={{ duration: 1.5, repeat: Infinity }}
+                  >
+                    Running
+                  </motion.span>
+                )}
+                {isPending && (
+                  <Circle className="w-2 h-2 text-gray-700 opacity-40" />
+                )}
+              </div>
             </motion.div>
           )
         })}
