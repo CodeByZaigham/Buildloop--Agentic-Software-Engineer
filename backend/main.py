@@ -47,3 +47,28 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+# ---------------------------------------------------------------------------
+# Helpers
+# ---------------------------------------------------------------------------
+
+def _initial_state(requirement: str, project_id: str) -> dict:
+    return {
+        "requirement": requirement,
+        "project_id": project_id,
+        "analysis": {"goal": "", "features": [], "technologies": [], "constraints": []},
+        "project_plan": {"project_type": "", "components": [], "files": [], "dependencies": []},
+        "architecture": {"pattern": "", "components": {}, "data_flow": []},
+        "api_design": {"endpoints": [], "request_models": [], "response_models": []},
+        "files": {},
+        "code_review": {"valid": False, "syntax_errors": [], "unresolved_imports": [], "lint_issues": []},
+        "revision_count": -1,
+        "human_feedback": "",
+        "human_approved": False,
+        "status": "started",
+    }
+
+
+def _thread_config(project_id: str) -> dict:
+    return {"configurable": {"thread_id": project_id}}
