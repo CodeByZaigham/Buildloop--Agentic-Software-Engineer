@@ -83,6 +83,52 @@ def validate_project(files: Dict[str, str], auto_fix: bool = True) -> dict:
           # ---- 4. Lint check for whatever auto-fix couldn't/shouldn't fix ----
           lint_issues = _run_ruff_check(tmp_dir)
 
+     # ---- 5. Build set of local modules/packages from the (fixed) file dict ----
+     local_modules = _extract_local_modules(fixed_files)
+
+     # ---- 6. Get stdlib module names ----
+     stdlib_modules = _get_stdlib_modules()
+
+     # ---- 7. Parse requirements.txt for declared third-party packages ----
+     requirements = _parse_requirements(fixed_files.get("requirements.txt", ""))
+
+     # ---- 8. Check imports in each (fixed) .py file ----
+     for rel_path, content in fixed_files.items():
+          if not rel_path.endswith(".py"):
+               continue
+          try:
+               tree = ast.parse(content, filename=rel_path)
+          except SyntaxError:
+               continue 
+
+          imports = _extract_imports(tree)
+
+          for imp in imports:
+               top_level = imp.split(".")[0]
+
+               if top_level in stdlib_modules:
+                    continue
+               if top_level in local_modules:
+                    continue
+               if _normalize(top_level) in requirements:
+                    continue
+
+               unresolved_imports.append({
+                    "file": rel_path,
+                    "import": imp
+               })
+
+     valid = not syntax_errors and not unresolved_imports and not lint_issues
+
+     return {
+          "valid": valid,
+          "syntax_errors": syntax_errors,
+          "unresolved_imports": unresolved_imports,
+          "lint_issues": lint_issues,
+          "files": fixed_files,
+     }
+
+
 def _run_ruff_fix(tmp_dir: str) -> None:
      """
      Runs `ruff check --fix` in place against the written-out project.
