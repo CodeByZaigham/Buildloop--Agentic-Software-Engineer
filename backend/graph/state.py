@@ -1,6 +1,7 @@
 from typing import TypedDict,Literal
 # from langgraph.graph.message import add_messages
 
+
 class RequirementAnalysis(TypedDict):
     goal: str
     features: list[str]
@@ -38,7 +39,11 @@ class Compilation_Check(TypedDict):
     unresolved_imports:list[dict]
     lint_issues:list[dict]
 
+
+
+
 class AgentState(TypedDict):
+
     # =========================
     # USER INPUT
     # =========================
@@ -111,3 +116,5 @@ class AgentState(TypedDict):
     status: str
     
     deliverable:str
+
+
