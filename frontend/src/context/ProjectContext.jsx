@@ -79,3 +79,62 @@ function projectReducer(state, action) {
       return state
   }
 }
+
+export function ProjectProvider({ children }) {
+  const [state, dispatch] = useReducer(projectReducer, initialState)
+
+  const startGeneration = useCallback((requirement) => {
+    dispatch({ type: 'START_GENERATION', payload: requirement })
+  }, [])
+
+  const setGenerationResult = useCallback((data) => {
+    dispatch({ type: 'GENERATION_RESULT', payload: data })
+  }, [])
+
+  const startReview = useCallback(() => {
+    dispatch({ type: 'START_REVIEW' })
+  }, [])
+
+  const setReviewResult = useCallback((data) => {
+    dispatch({ type: 'REVIEW_RESULT', payload: data })
+  }, [])
+
+  const setCompleted = useCallback((downloadUrl) => {
+    dispatch({ type: 'SET_COMPLETED', payload: { download_url: downloadUrl } })
+  }, [])
+
+  const setError = useCallback((error) => {
+    dispatch({ type: 'SET_ERROR', payload: error })
+  }, [])
+
+  const reset = useCallback(() => {
+    dispatch({ type: 'RESET' })
+  }, [])
+
+  const value = {
+    ...state,
+    startGeneration,
+    setGenerationResult,
+    startReview,
+    setReviewResult,
+    setCompleted,
+    setError,
+    reset,
+  }
+
+  return (
+    <ProjectContext.Provider value={value}>
+      {children}
+    </ProjectContext.Provider>
+  )
+}
+
+export function useProjectContext() {
+  const context = useContext(ProjectContext)
+  if (!context) {
+    throw new Error('useProjectContext must be used within a ProjectProvider')
+  }
+  return context
+}
+
+export default ProjectContext
