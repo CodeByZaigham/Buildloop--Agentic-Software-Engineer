@@ -365,3 +365,30 @@ def code_writer(state:AgentState) -> dict:
      Do not wrap the response in Markdown code fences.
      Do not return explanations outside this structure.
      """
+
+     if Regeneration_attempts<1:
+          user_prompt=f"""
+          Generate the complete implementation for the following software project.
+
+          REQUIREMENT ANALYSIS:
+          {analysis}
+
+          PROJECT PLAN:
+          {planning}
+
+          ARCHITECTURE:
+          {architecture}
+
+          API DESIGN:
+          {api_design}
+
+          Implement the project according to all of the specifications above.
+
+          Generate every required project file with complete, executable source code.
+          """
+
+     # Heaviest prompt in the pipeline (full file contents on revision) -
+     # Mistral primary, since its free-tier token budget is far larger than
+     # Groq's for this model. Groq is kept as an emergency fallback only.
+     response=invoke_resilient(Mistral(), Groq(), [("system",system_prompt),("human",user_prompt)])
+     return {"files":parse_files(response.content),"revision_count":Regeneration_attempts}
