@@ -280,3 +280,18 @@ def API_designer(state:AgentState) -> dict:
      }
      Do not wrap the response in Markdown code fences.
      """
+     user_prompt=f"""
+     Design the API contract for the following software project.
+
+     Requirement Analysis:
+     {analysis}
+
+     Project Plan:
+     {planning}
+
+     Based strictly on the information above, define the required API endpoints,
+     request models, and response models.
+     """
+     response=invoke_resilient(Groq(), Mistral(), [("system",system_prompt),("human",user_prompt)])
+     result=_parse_json(response.content)
+     return {"api_design":result}
