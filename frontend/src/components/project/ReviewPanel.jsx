@@ -116,6 +116,60 @@ export default function ReviewPanel({ reviewData, onApprove, onRevise, isLoading
         </div>
       </Card>
 
+      {/* Compilation check details */}
+      {hasIssues && (
+        <Card className="space-y-5">
+          <div className="flex items-center gap-2">
+            <XCircle className="w-4 h-4 text-accent-rose" />
+            <h3 className="text-sm font-semibold text-gray-100">Compilation Check</h3>
+          </div>
+
+          <IssueGroup
+            title="Syntax Errors"
+            icon={XCircle}
+            tone="rose"
+            items={check.syntax_errors}
+            renderItem={(e) => (
+              <>
+                <span className="text-gray-300">{e.file}</span>
+                {' — '}
+                {e.error}
+              </>
+            )}
+          />
+
+          <IssueGroup
+            title="Unresolved Imports"
+            icon={AlertTriangle}
+            tone="amber"
+            items={check.unresolved_imports}
+            renderItem={(e) => (
+              <>
+                <span className="text-gray-300">{e.file}</span>
+                {' — '}
+                {e.import}
+              </>
+            )}
+          />
+
+          <IssueGroup
+            title="Lint Issues"
+            icon={AlertTriangle}
+            tone="amber"
+            items={check.lint_issues}
+            renderItem={(e) => (
+              <>
+                <span className="text-gray-300">{e.file}</span>
+                {e.line != null ? `:${e.line}` : ''}
+                {' — '}
+                {e.code ? `[${e.code}] ` : ''}
+                {e.message}
+              </>
+            )}
+          />
+        </Card>
+      )}
+
     </div>
   )
 }
