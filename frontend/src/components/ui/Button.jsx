@@ -26,3 +26,47 @@ const iconSizes = {
   md: 'w-4 h-4',
   lg: 'w-5 h-5',
 }
+
+const Button = forwardRef(function Button(
+  {
+    children,
+    variant = 'primary',
+    size = 'md',
+    disabled = false,
+    loading = false,
+    className = '',
+    icon = null,
+    type = 'button',
+    ...rest
+  },
+  ref
+) {
+  const isDisabled = disabled || loading
+  const variantClass = variantStyles[variant] || variantStyles.primary
+  const sizeClass = sizeStyles[size] || sizeStyles.md
+  const iconClass = iconSizes[size] || iconSizes.md
+
+  return (
+    <motion.button
+      ref={ref}
+      type={type}
+      disabled={isDisabled}
+      whileHover={isDisabled ? undefined : { scale: 1.02 }}
+      whileTap={isDisabled ? undefined : { scale: 0.98 }}
+      transition={{ duration: 0.15, ease: 'easeOut' }}
+      className={`inline-flex items-center justify-center font-medium select-none transition-colors outline-none focus:outline-none focus:ring-2 focus:ring-accent-blue/50 ${variantClass} ${sizeClass} ${
+        isDisabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
+      } ${className}`}
+      {...rest}
+    >
+      {loading ? (
+        <Loader2 className={`animate-spin ${iconClass} shrink-0`} />
+      ) : icon ? (
+        <span className="shrink-0 flex items-center">{icon}</span>
+      ) : null}
+      {children}
+    </motion.button>
+  )
+})
+
+export default Button
