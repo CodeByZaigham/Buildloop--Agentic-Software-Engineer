@@ -72,3 +72,30 @@ def _initial_state(requirement: str, project_id: str) -> dict:
 
 def _thread_config(project_id: str) -> dict:
     return {"configurable": {"thread_id": project_id}}
+
+
+def _result_to_response(project_id: str, result: dict) -> ProjectStatusResponse:
+    if "__interrupt__" in result:
+        data = result["__interrupt__"][0].value
+        return ProjectStatusResponse(
+            project_id=project_id,
+            status="pending_review",
+            review=ReviewPayload(
+                files=data.get("Files", []),
+                compilation_check=data.get("Compiler_check", {}),
+                instructions=data.get("instructions", ""),
+            ),
+        )
+
+    status = result.get("status", "unknown")
+    if status == "completed":
+        return ProjectStatusResponse(
+            project_id=project_id,
+            status="completed",
+            download_url=f"/projects/{project_id}/download",
+        )
+    return ProjectStatusResponse(
+        project_id=project_id,
+        status=status or "error",
+        error=None if status == "completed" else "The project could not be generated. Check server logs for details.",
+    )
