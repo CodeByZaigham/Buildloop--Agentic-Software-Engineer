@@ -141,3 +141,30 @@ async def review_project(project_id: str, payload: ReviewDecisionRequest) -> Pro
         raise HTTPException(status_code=409, detail="This project isn't waiting on a review right now.")
 
     return await asyncio.to_thread(_run_workflow, Command(resume=payload.feedback), cfg)
+
+
+@app.get("/projects/{project_id}/status", response_model=ProjectStatusResponse)
+def project_status(project_id: str) -> ProjectStatusResponse:
+    """Lightweight poll: where is this project right now?"""
+    cfg = _thread_config(project_id)
+    snapshot = workflow_app.get_state(cfg)
+    if not snapshot.values:
+        raise HTTPException(status_code=404, detail="Project not found.")
+
+    if snapshot.next:
+        return ProjectStatusResponse(project_id=project_id, status="pending_review")
+
+    status = snapshot.values.get("status", "in_progress")
+    if status == "completed":
+        return ProjectStatusResponse(
+            project_id=project_id, status="completed", download_url=f"/projects/{project_id}/download"
+        )
+    return ProjectStatusResponse(project_id=project_id, status=status)
+
+
+@app.get("/projects/{project_id}/download")
+def download_project(project_id: str) -> FileResponse:
+    zip_path = settings.BASE_DIR / f"{project_id}.zip"
+    if not zip_path.exists():
+        raise HTTPException(status_code=404, detail="Deliverable not found. Has the project finished generating?")
+    return FileResponse(path=zip_path, filename=f"{project_id}.zip", media_type="application/zip")
