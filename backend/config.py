@@ -33,3 +33,15 @@ class Settings(BaseSettings):
 
 settings = Settings()
 settings.BASE_DIR.mkdir(parents=True, exist_ok=True)
+
+
+def get_project_dir(project_id: str) -> Path:
+    """Return (creating if needed) the working folder for a single project."""
+    project_dir = settings.BASE_DIR / project_id
+    project_dir.mkdir(parents=True, exist_ok=True)
+    return project_dir
+
+
+def get_deliverable_path(project_id: str) -> Path:
+    """Where a finished project's zip archive lives once it has been delivered."""
+    return settings.BASE_DIR / f"{project_id}.zip"
