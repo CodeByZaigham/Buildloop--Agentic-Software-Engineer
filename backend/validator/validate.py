@@ -44,3 +44,40 @@ def _extract_local_modules(files: Dict[str, str]) -> set:
                top = top[:-3] if top.endswith(".py") else top
                local.add(top)
      return local
+
+
+def _get_stdlib_modules() -> set:
+     if hasattr(sys, "stdlib_module_names"): 
+          return set(sys.stdlib_module_names)
+
+     import sysconfig
+     stdlib_dir = sysconfig.get_path("stdlib")
+     modules = set()
+     for name in os.listdir(stdlib_dir):
+          if name.startswith("_"):
+               continue
+          if name.endswith(".py"):
+               modules.add(name[:-3])
+          elif os.path.isdir(os.path.join(stdlib_dir, name)):
+               modules.add(name)
+     return modules
+
+
+def _parse_requirements(requirements_txt: str) -> set:
+     packages = set()
+     for line in requirements_txt.splitlines():
+          line = line.strip()
+          if not line or line.startswith("#"):
+               continue
+          # strip version specifiers: fastapi==0.110.0 -> fastapi
+          for sep in ["==", ">=", "<=", ">", "<", "~=", "!="]:
+               if sep in line:
+                    line = line.split(sep)[0]
+                    break
+          packages.add(_normalize(line))
+     return packages
+
+
+def _normalize(name: str) -> str:
+     # pip package names vs import names sometimes differ (e.g. python-dotenv -> dotenv)
+     return name.strip().lower().replace("-", "_")
