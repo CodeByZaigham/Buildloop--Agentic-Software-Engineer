@@ -91,6 +91,31 @@ export default function ReviewPanel({ reviewData, onApprove, onRevise, isLoading
         </div>
       </Card>
 
+      {/* Files generated */}
+      <Card>
+        <div className="flex items-center gap-2 mb-4">
+          <FileCode2 className="w-4 h-4 text-accent-blue" />
+          <h3 className="text-sm font-semibold text-gray-100">
+            Generated Files
+          </h3>
+          <Badge variant="info" size="sm">{files.length}</Badge>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-64 overflow-y-auto pr-1">
+          {files.map((file, i) => (
+            <motion.div
+              key={file}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: i * 0.02, duration: 0.3 }}
+              className="glass-sm px-3 py-2 text-xs font-mono text-gray-300 truncate"
+              title={file}
+            >
+              {file}
+            </motion.div>
+          ))}
+        </div>
+      </Card>
+
     </div>
   )
 }
