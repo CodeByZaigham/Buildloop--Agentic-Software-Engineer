@@ -3,6 +3,7 @@ import { ProjectProvider } from './context/ProjectContext'
 import ErrorBoundary from './components/common/ErrorBoundary'
 import Layout from './components/layout/Layout'
 import HomePage from './pages/HomePage'
+import NotFoundPage from './pages/NotFoundPage'
 
 export default function App() {
   return (
@@ -11,6 +12,7 @@ export default function App() {
         <Layout>
           <Routes>
             <Route path="/" element={<HomePage />} />
+            <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </Layout>
       </ProjectProvider>
