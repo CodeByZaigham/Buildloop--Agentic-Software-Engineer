@@ -1,6 +1,9 @@
 from .state import AgentState
 from .llm import Groq, Mistral, invoke_resilient, invoke_with_tools, parse_llm_json
 from langgraph.types import interrupt
+from config import get_project_dir
+from dispatcher.create_files import create_structure
+from dispatcher.zip_folder import zip_project
 from validator.validate import validate_project
 import re
 import json
@@ -486,3 +489,15 @@ def human_approval(state:AgentState)->dict:
      if human_response.strip().lower() in ["approved","approve","good","yes","go ahead"]:
           return {"human_approved":True}
      return {"human_feedback":human_response}
+
+def deliver_project(state:AgentState):
+     """this reads the files dictionary and writes the project into its own
+     folder under config.BASE_DIR, zips it, then deletes the raw folder -
+     leaving only "<BASE_DIR>/<project_id>.zip" behind."""
+     files=state["files"]
+     project_dir=get_project_dir(state["project_id"])
+     status=create_structure(files, base_dir=str(project_dir))
+     if status:
+          zip_path=zip_project(base_dir=str(project_dir))
+          return {"deliverable":zip_path , "status":"completed"}
+     return {"status":"error"}
