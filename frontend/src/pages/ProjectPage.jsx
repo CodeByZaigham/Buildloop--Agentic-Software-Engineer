@@ -62,6 +62,43 @@ export default function ProjectPage() {
           </div>
         </motion.div>
 
+        {/* Phase content */}
+        <AnimatePresence mode="wait">
+          {/* Phase 1: Generating */}
+          {(status === 'generating' || status === 'reviewing') && (
+            <motion.div
+              key="generating"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -20 }}
+              transition={{ duration: 0.4 }}
+            >
+              <PipelineProgress
+                isActive={true}
+                isRevision={status === 'reviewing'}
+              />
+            </motion.div>
+          )}
+
+          {/* Phase 2: Review */}
+          {status === 'pending_review' && reviewData && (
+            <motion.div
+              key="review"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -20 }}
+              transition={{ duration: 0.4 }}
+            >
+              <ReviewPanel
+                reviewData={reviewData}
+                onApprove={() => submitReview('approve')}
+                onRevise={(feedback) => submitReview(feedback)}
+                isLoading={isLoading}
+              />
+            </motion.div>
+          )}
+
+        </AnimatePresence>
       </div>
     </div>
   )
