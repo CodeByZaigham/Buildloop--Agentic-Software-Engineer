@@ -105,6 +105,83 @@ export default function PipelineProgress({ isActive }) {
 
       {/* Pipeline Stages */}
       <div className="space-y-1">
+        {PIPELINE_STAGES.map((stage, index) => {
+          const StageIcon = stage.icon
+          const isCompleted = index < currentStage
+          const isCurrent = index === currentStage
+          const isPending = index > currentStage
+
+          return (
+            <motion.div
+              key={stage.id}
+              initial={{ opacity: 0, x: -16 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: index * 0.08, duration: 0.4, ease: 'easeOut' }}
+              className={`relative flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-500 ${
+                isCurrent
+                  ? 'bg-accent-blue/10 border border-accent-blue/20'
+                  : isCompleted
+                  ? 'bg-accent-emerald/5'
+                  : ''
+              }`}
+            >
+              {/* Connector line */}
+              {index < PIPELINE_STAGES.length - 1 && (
+                <div
+                  className={`absolute left-[1.625rem] top-[2.75rem] w-px h-3 transition-colors duration-500 ${
+                    isCompleted ? 'bg-accent-emerald/40' : isCurrent ? 'bg-accent-blue/30' : 'bg-white/5'
+                  }`}
+                />
+              )}
+
+              {/* Icon */}
+              <div className="relative flex-shrink-0">
+                <AnimatePresence mode="wait">
+                  {isCompleted ? (
+                    <motion.div
+                      key="check"
+                      initial={{ scale: 0, rotate: -180 }}
+                      animate={{ scale: 1, rotate: 0 }}
+                      exit={{ scale: 0 }}
+                      transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+                      className="w-8 h-8 rounded-lg bg-accent-emerald/20 flex items-center justify-center"
+                    >
+                      <CheckCircle2 className="w-4 h-4 text-accent-emerald" />
+                    </motion.div>
+                  ) : isCurrent ? (
+                    <motion.div
+                      key="current"
+                      className="w-8 h-8 rounded-lg bg-accent-blue/20 flex items-center justify-center"
+                      animate={{
+                        boxShadow: [
+                          '0 0 0 0 rgba(59,130,246,0)',
+                          '0 0 12px 2px rgba(59,130,246,0.3)',
+                          '0 0 0 0 rgba(59,130,246,0)',
+                        ],
+                      }}
+                      transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
+                    >
+                      <motion.div
+                        animate={{ rotate: 360 }}
+                        transition={{ duration: 1.5, repeat: Infinity, ease: 'linear' }}
+                      >
+                        <Loader2 className="w-4 h-4 text-accent-blue" />
+                      </motion.div>
+                    </motion.div>
+                  ) : (
+                    <motion.div
+                      key="pending"
+                      className="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center opacity-40"
+                    >
+                      <StageIcon className="w-4 h-4 text-gray-500" />
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+
+            </motion.div>
+          )
+        })}
       </div>
 
       {/* Elapsed Time */}
