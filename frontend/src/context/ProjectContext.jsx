@@ -38,6 +38,43 @@ function projectReducer(state, action) {
         isLoading: false,
       }
 
+    case 'START_REVIEW':
+      return {
+        ...state,
+        status: 'reviewing',
+        isLoading: true,
+        generationStartTime: Date.now(),
+      }
+
+    case 'REVIEW_RESULT':
+      return {
+        ...state,
+        status: action.payload.status === 'pending_review' ? 'pending_review' : action.payload.status,
+        reviewData: action.payload.review || null,
+        downloadUrl: action.payload.download_url || null,
+        error: action.payload.error || null,
+        isLoading: false,
+      }
+
+    case 'SET_COMPLETED':
+      return {
+        ...state,
+        status: 'completed',
+        downloadUrl: action.payload.download_url,
+        isLoading: false,
+      }
+
+    case 'SET_ERROR':
+      return {
+        ...state,
+        status: 'error',
+        error: action.payload,
+        isLoading: false,
+      }
+
+    case 'RESET':
+      return { ...initialState }
+
     default:
       return state
   }
