@@ -69,9 +69,30 @@ export function useProject() {
     }
   }, [ctx])
 
+  const download = useCallback(async () => {
+    if (!ctx.projectId) return
+    try {
+      await downloadProject(ctx.projectId)
+      toast.success('Download started!')
+    } catch (err) {
+      const message = err.response?.data?.detail || err.message || 'Download failed'
+      toast.error(message)
+    }
+  }, [ctx.projectId])
+
+  const startNew = useCallback(() => {
+    if (abortRef.current) {
+      abortRef.current.abort()
+    }
+    ctx.reset()
+    navigate('/')
+  }, [ctx, navigate])
+
   return {
     ...ctx,
     generate,
     submitReview,
+    download,
+    startNew,
   }
 }
