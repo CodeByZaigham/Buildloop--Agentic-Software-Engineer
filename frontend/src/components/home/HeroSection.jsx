@@ -60,6 +60,16 @@ const itemVariants = {
 };
 
 export default function HeroSection({ onGenerate }) {
+  const [requirement, setRequirement] = useState('');
+
+  const handleGenerate = () => {
+    if (requirement.trim().length >= 3) {
+      onGenerate(requirement.trim());
+    }
+  };
+
+  const isDisabled = requirement.trim().length < 3;
+
   return (
     <section className="relative min-h-[90vh] flex items-center justify-center overflow-hidden px-4 py-20">
       {/* Animated floating orbs */}
@@ -117,6 +127,36 @@ export default function HeroSection({ onGenerate }) {
           </span>
         </motion.h1>
 
+        {/* Subtext */}
+        <motion.p
+          variants={itemVariants}
+          className="mt-6 text-lg sm:text-xl text-white/60 max-w-2xl mx-auto leading-relaxed"
+        >
+          Transform your ideas into production-ready code with our multi-agent AI
+          pipeline. From requirements to deployment — fully automated.
+        </motion.p>
+
+        {/* Textarea */}
+        <motion.div variants={itemVariants} className="mt-10">
+          <TextArea
+            value={requirement}
+            onChange={(e) => setRequirement(e.target.value)}
+            placeholder="Describe the software you want to build... e.g., Build a REST API for a Todo application using FastAPI and PostgreSQL."
+            rows={4}
+          />
+        </motion.div>
+
+        {/* Button */}
+        <motion.div variants={itemVariants} className="mt-6">
+          <Button
+            onClick={handleGenerate}
+            disabled={isDisabled}
+            icon={<Sparkles className="w-5 h-5" />}
+            size="lg"
+          >
+            Generate Project
+          </Button>
+        </motion.div>
       </motion.div>
     </section>
   );
