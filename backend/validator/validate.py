@@ -17,6 +17,32 @@ from typing import Dict, List
 RUFF_SELECT = "F401,E722,BLE001"
 
 
+def _run_ruff_fix(tmp_dir: str) -> None:
+     """
+     Runs `ruff check --fix` in place against the written-out project.
+     Only rules that are safely auto-fixable end up changing anything - in
+     our selected rule set that's F401 (unused-import); E722/BLE001 need a
+     human/writer decision about what to actually catch, so Ruff leaves
+     them alone even with --fix.
+     """
+     if shutil.which("ruff") is None:
+          return
+     try:
+          subprocess.run(
+               [
+                    "ruff", "check", tmp_dir,
+                    "--select", RUFF_SELECT,
+                    "--fix",
+                    "--no-cache",
+               ],
+               capture_output=True,
+               text=True,
+               timeout=60,
+          )
+     except (subprocess.SubprocessError, OSError) as e:
+          print(f"[validator] ruff --fix failed to run - continuing without auto-fix: {e}")
+
+
 def _extract_imports(tree: ast.AST) -> List[str]:
      imports = []
      for node in ast.walk(tree):
