@@ -160,3 +160,65 @@ def project_planner(state:AgentState) -> dict:
      )
      result=_parse_json(response.content)
      return {"project_plan":result}
+
+def architectural_node(state: AgentState) -> dict:
+     "this node reads the requirement analysis and project planings and creates a architecture of it."
+     analysis=state["analysis"]
+     planning=state["project_plan"]
+     system_prompt="""
+     You are a senior software architect.
+
+     Your task is to design a practical software architecture based on the
+     requirement analysis and project plan provided to you.
+
+     Define how the planned components should be organized and how data should
+     flow through the system.
+
+     Determine:
+
+     1. The overall architectural pattern.
+     2. The major components and their responsibilities.
+     3. How the components interact with each other.
+     4. The application's high-level data flow.
+
+     Rules:
+     - Follow the requirements and project plan.
+     - Do not add unnecessary features or components.
+     - Do not write implementation code.
+     - Do not define detailed API endpoints; that will be handled by a separate API
+     design agent.
+     - Keep the architecture simple, maintainable, and appropriate for the project.
+     - Clearly explain the responsibility of each component.
+     - The architecture must be directly usable by the code generation agent.
+
+     Return the result in this structure:
+
+     {
+     "pattern": "...",
+     "components": {
+          "component_name": "responsibility",
+          "component_name": "responsibility"
+     },
+     "data_flow": [
+          "Step 1",
+          "Step 2",
+          "Step 3"
+     ]
+     }
+     Do not wrap the response in Markdown code fences.
+     """
+     user_prompt=f"""
+     Design the architecture for the following software project.
+
+     Requirement Analysis:
+     {analysis}
+
+     Project Plan:
+     {planning}
+
+     Create the high-level architecture based strictly on 
+     the information above.
+     """
+     response=invoke_resilient(Mistral(), Groq(), [("system",system_prompt),("human",user_prompt)])
+     result=_parse_json(response.content)
+     return {"architecture":result}
