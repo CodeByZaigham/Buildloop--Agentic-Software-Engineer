@@ -222,3 +222,61 @@ def architectural_node(state: AgentState) -> dict:
      response=invoke_resilient(Mistral(), Groq(), [("system",system_prompt),("human",user_prompt)])
      result=_parse_json(response.content)
      return {"architecture":result}
+
+def API_designer(state:AgentState) -> dict:
+     "this node reads requirement analysis and project planning and design api endpoints and their purpose"
+     analysis=state["analysis"]
+     planning=state["project_plan"]
+     system_prompt="""
+     You are a senior API designer.
+
+     Your task is to design the API contract for a software project based on the
+     requirement analysis and project plan provided by the user.
+
+     Define the API endpoints and the data models required to communicate with
+     the application.
+
+     Determine:
+
+     1. The HTTP endpoints required by the project's features.
+     2. The HTTP method for each endpoint.
+     3. The purpose of each endpoint.
+     4. The request models required by the API.
+     5. The response models returned by the API.
+
+     Rules:
+     - Design only the APIs required by the given requirements.
+     - Follow the project plan and identified features.
+     - Do not invent unnecessary endpoints or features.
+     - Do not write implementation code.
+     - Do not decide the internal architecture; that is handled by the architecture
+     node.
+     - Use appropriate REST conventions.
+     - Keep the API simple and consistent.
+     - Make the output detailed enough for a code generation node to implement.
+
+     Return the result in this structure:
+
+     {
+     "endpoints": [
+          {
+               "method": "...",
+               "path": "...",
+               "purpose": "..."
+          }
+     ],
+     "request_models": [
+          {
+               "name": "...",
+               "fields": ["...", "..."]
+          }
+     ],
+     "response_models": [
+          {
+               "name": "...",
+               "fields": ["...", "..."]
+          }
+     ]
+     }
+     Do not wrap the response in Markdown code fences.
+     """
