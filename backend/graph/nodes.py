@@ -474,3 +474,15 @@ def compilation_checker(state:AgentState)->dict:
           },
           "files":response["files"],
      }
+
+def human_approval(state:AgentState)->dict:
+     """this node takes human approval before creating final folders"""
+     human_response=interrupt({
+          "Files":list(state["files"].keys()),
+          "Compiler_check":state["code_review"],
+          "instructions":"Type accept to approve or type your feedback to request another revision"
+     })
+
+     if human_response.strip().lower() in ["approved","approve","good","yes","go ahead"]:
+          return {"human_approved":True}
+     return {"human_feedback":human_response}
