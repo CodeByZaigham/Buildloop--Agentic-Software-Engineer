@@ -37,8 +37,41 @@ export function useProject() {
     }
   }, [ctx, navigate])
 
+  const submitReview = useCallback(async (feedback) => {
+    if (!ctx.projectId) return
+
+    if (abortRef.current) {
+      abortRef.current.abort()
+    }
+    const controller = new AbortController()
+    abortRef.current = controller
+
+    const isApproval = ['approve', 'approved', 'yes', 'good', 'go ahead'].includes(
+      feedback.trim().toLowerCase()
+    )
+
+    ctx.startReview()
+
+    try {
+      const result = await reviewProject(ctx.projectId, feedback, controller.signal)
+      ctx.setReviewResult(result)
+
+      if (result.status === 'completed') {
+        toast.success('Project approved and delivered!')
+      } else if (result.status === 'pending_review') {
+        toast.success('Revision complete — review the updated code.')
+      }
+    } catch (err) {
+      if (err.name === 'CanceledError' || err.name === 'AbortError') return
+      const message = err.response?.data?.detail || err.message || 'Review submission failed'
+      ctx.setError(message)
+      toast.error(message)
+    }
+  }, [ctx])
+
   return {
     ...ctx,
     generate,
+    submitReview,
   }
 }
