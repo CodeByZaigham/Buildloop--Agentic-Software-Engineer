@@ -22,3 +22,13 @@ def human_review_check(state:AgentState)->str:
 #      if state["status"]=="completed":
 #           return END
 #      return 
+
+#Nodes
+graph.add_node("analyzer",requirement_analysis)
+graph.add_node("project_planner",project_planner)
+graph.add_node("architectural_node",architectural_node)
+graph.add_node("API_designer",API_designer)
+graph.add_node("code_writer",code_writer)
+graph.add_node("human_approval",human_approval)
+graph.add_node("deliver_project",deliver_project)
+graph.add_node("compilation_checker",compilation_checker)
