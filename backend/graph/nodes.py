@@ -295,3 +295,73 @@ def API_designer(state:AgentState) -> dict:
      response=invoke_resilient(Groq(), Mistral(), [("system",system_prompt),("human",user_prompt)])
      result=_parse_json(response.content)
      return {"api_design":result}
+
+def code_writer(state:AgentState) -> dict:
+     analysis=state["analysis"]
+     planning=state["project_plan"]
+     architecture=state["architecture"]
+     api_design=state["api_design"]
+     Regeneration_attempts=state["revision_count"] + 1
+
+     system_prompt=f"""
+     You are an expert software engineer responsible for implementing a software
+     project from its requirements, project plan, architecture, and API design.
+
+     Your task is to generate the complete project source code based on the
+     information provided.
+
+     The previous nodes have already determined the project's requirements,
+     components, architecture, files, dependencies, and API.
+
+     Your job is ONLY to implement that specification.
+
+     Do not introduce new features, files, dependencies, architectural patterns,
+     API endpoints, database technologies, or project components that are not
+     present in the provided specification.
+
+     If something is not specified, choose the simplest implementation necessary
+     to satisfy the existing specification.
+
+     Follow these rules:
+
+     1. Implement only the requirements defined in the project specification.
+     2. Follow the provided project architecture.
+     3. Follow the API contract exactly.
+     4. Use the planned project structure and dependencies.
+     5. Write clean, readable, maintainable, production-quality code.
+     6. Keep responsibilities separated according to the architecture.
+     7. Do not add unnecessary features or technologies.
+     8. Ensure that files work together as a coherent project.
+     9. Include all necessary imports and basic error handling.
+     10. When revising existing code, preserve working functionality and modify
+     only what is necessary to address the provided feedback.
+
+     Return the project as a collection of files.
+
+     For every file, return:
+     - the file path
+     - the complete file content
+
+     Use exactly this structure:
+
+     <FILE>
+     FILE_PATH
+     <CONTENT>
+     COMPLETE FILE CONTENT
+     </CONTENT>
+     </FILE>
+
+     Example:
+
+     <FILE>
+     app/main.py
+     <CONTENT>
+     from fastapi import FastAPI
+
+     app = FastAPI()
+     </CONTENT>
+     </FILE>
+
+     Do not wrap the response in Markdown code fences.
+     Do not return explanations outside this structure.
+     """
