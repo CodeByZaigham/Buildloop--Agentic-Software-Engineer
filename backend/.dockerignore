@@ -1,0 +1,45 @@
+# ============================================================
+# Version control
+# ============================================================
+.git
+.gitignore
+.gitattributes
+
+# ============================================================
+# Backend (Python / FastAPI)
+# ============================================================
+Backend/__pycache__/
+**/__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Env files / secrets — never ship these into an image
+.env
+.env.*
+!.env.example
+
+# Packaging / distribution
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Testing / coverage / caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.tox/
+
+# Runtime-generated project output (regenerated at container runtime,
+# never needed in the build context and can get large)
+Backend/generated_projects/
+generated_projects/
