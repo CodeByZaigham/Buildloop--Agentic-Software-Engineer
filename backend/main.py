@@ -99,3 +99,31 @@ def _result_to_response(project_id: str, result: dict) -> ProjectStatusResponse:
         status=status or "error",
         error=None if status == "completed" else "The project could not be generated. Check server logs for details.",
     )
+
+
+def _run_workflow(state_or_command, cfg: dict) -> ProjectStatusResponse:
+    project_id = cfg["configurable"]["thread_id"]
+    try:
+        result = workflow_app.invoke(state_or_command, cfg)
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=f"Workflow run failed: {exc}") from exc
+    return _result_to_response(project_id, result)
+
+
+# ---------------------------------------------------------------------------
+# Routes
+# ---------------------------------------------------------------------------
+
+@app.get("/health")
+def health() -> dict:
+    return {"status": "ok"}
+
+
+@app.post("/projects", response_model=ProjectStatusResponse)
+async def create_project(payload: ProjectCreateRequest) -> ProjectStatusResponse:
+    """Start a new project generation run. Blocks until either the pipeline
+    pauses for human review or finishes/errors out."""
+    project_id = uuid.uuid4().hex
+    state = _initial_state(payload.requirement, project_id)
+    cfg = _thread_config(project_id)
+    return await asyncio.to_thread(_run_workflow, state, cfg)
