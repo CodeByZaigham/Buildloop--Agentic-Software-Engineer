@@ -221,6 +221,47 @@ export default function WorkflowSection() {
           </div>
         </div>
 
+        {/* Mobile/Tablet Pipeline (vertical) */}
+        <div className="lg:hidden">
+          <div className="flex flex-col items-center gap-2">
+            {/* Pre-branch steps */}
+            {preSteps.map((step, i) => (
+              <div key={step.name} className="flex flex-col items-center">
+                <StepNode step={step} index={i} />
+                <Connector />
+              </div>
+            ))}
+
+            {/* Branching section (side by side on mobile) */}
+            <motion.div
+              className="flex items-start gap-8 relative py-4"
+              initial={{ opacity: 0 }}
+              whileInView={{ opacity: 1 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.5, delay: 0.2 }}
+            >
+              {/* Branch divider visual */}
+              <div className="absolute top-0 left-1/2 -translate-x-1/2 w-px h-4 bg-gradient-to-b from-white/20 to-transparent" />
+              <div className="absolute left-1/2 top-4 -translate-x-1/2 w-32 h-px bg-gradient-to-r from-transparent via-white/15 to-transparent" />
+
+              <StepNode step={branchTop} index={2} />
+              <StepNode step={branchBottom} index={3} />
+
+              <div className="absolute left-1/2 bottom-4 -translate-x-1/2 w-32 h-px bg-gradient-to-r from-transparent via-white/15 to-transparent" />
+              <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-px h-4 bg-gradient-to-b from-transparent to-white/20" />
+            </motion.div>
+
+            <Connector />
+
+            {/* Post-branch steps */}
+            {postSteps.map((step, i) => (
+              <div key={step.name} className="flex flex-col items-center">
+                <StepNode step={step} index={i + 4} />
+                {i < postSteps.length - 1 && <Connector />}
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
     </section>
   );
