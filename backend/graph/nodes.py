@@ -1,8 +1,25 @@
 from .state import AgentState
+from .llm import Groq, Mistral, invoke_resilient, invoke_with_tools, parse_llm_json
+from langgraph.types import interrupt
 import re
 import json
-from .llm import Groq, Mistral, parse_llm_json
-from langgraph.types import interrupt
+
+# LLM providers are assigned per node with a primary + a fallback (see
+# invoke_resilient in llm.py): every node's real workhorse is its primary
+# provider, but if that provider can't deliver (rate limit exhausted, or a
+# request that structurally doesn't fit its per-minute token budget), the
+# call automatically retries against the other provider instead of failing
+# the whole node.
+#
+# Assignment isn't just round-robin - it's weighted by how big each node's
+# prompt tends to get. code_writer receives the full accumulated project
+# context (and, on revision, complete file contents), making it by far the
+# heaviest prompt in the pipeline - so it's pinned to Mistral as primary
+# (Mistral's free tier allows far more tokens per minute than Groq's free
+# tier does for this model). The lighter, earlier-stage nodes alternate
+# Mistral/Groq to spread load. There is deliberately no AI code-review node
+# any more (see the note above compilation_checker below) - that was the
+# single heaviest, most rate-limit-prone call in the whole pipeline.
 
 TOOLS_NOTE = """
     You have access to a web_search tool. Only call it when you genuinely
