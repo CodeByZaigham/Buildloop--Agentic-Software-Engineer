@@ -1,6 +1,7 @@
 from .state import AgentState
 from .llm import Groq, Mistral, invoke_resilient, invoke_with_tools, parse_llm_json
 from langgraph.types import interrupt
+from validator.validate import validate_project
 import re
 import json
 
@@ -436,3 +437,40 @@ def code_writer(state:AgentState) -> dict:
      # Groq's for this model. Groq is kept as an emergency fallback only.
      response=invoke_resilient(Mistral(), Groq(), [("system",system_prompt),("human",user_prompt)])
      return {"files":parse_files(response.content),"revision_count":Regeneration_attempts}
+
+# NOTE: the AI code_reviewer node was removed intentionally.
+#
+# It was the single heaviest prompt in the pipeline (full project source +
+# every prior stage's output) and, on both Groq's and Mistral's free tiers,
+# was the node most likely to blow through per-minute token budgets -
+# causing the exact "context window"/rate-limit failures this pipeline used
+# to hit. Removing it cuts LLM calls per run from 6 to 5 and removes the
+# most fragile one.
+#
+# Review duties are now split between:
+#   - compilation_checker: deterministic Ruff + py_compile check, runs with
+#     zero LLM calls and auto-fixes what it safely can (unused imports) via
+#     `ruff check --fix`.
+#   - human_approval: a real person makes the final call, informed by the
+#     compilation/lint results.
+
+def compilation_checker(state:AgentState)->dict:
+     """
+     Compiles and lints the generated project (no LLM call). Ruff
+     auto-fixes what it safely can (currently: unused imports) and the
+     corrected file contents are written back into state - so a trivial
+     fix doesn't cost a code_writer round trip. Anything Ruff can't safely
+     auto-fix (e.g. bare/blind except) is reported and, per compile_check
+     in edges.py, sent back to code_writer for a real revision.
+     """
+     files=state["files"]
+     response=validate_project(files)
+     return {
+          "code_review":{
+               "valid":response["valid"],
+               "syntax_errors":response["syntax_errors"],
+               "unresolved_imports":response["unresolved_imports"],
+               "lint_issues":response["lint_issues"],
+          },
+          "files":response["files"],
+     }
