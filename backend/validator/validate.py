@@ -63,6 +63,26 @@ def validate_project(files: Dict[str, str], auto_fix: bool = True) -> dict:
                     with open(full_path, "r", encoding="utf-8") as f:
                          fixed_files[rel_path] = f.read()
 
+          # ---- 3. Syntax check every .py file (post auto-fix) ----
+          for rel_path, full_path in written_paths.items():
+               if not rel_path.endswith(".py"):
+                    continue
+               try:
+                    py_compile.compile(full_path, doraise=True)
+               except py_compile.PyCompileError as e:
+                    syntax_errors.append({
+                         "file": rel_path,
+                         "error": str(e.exc_value)
+                    })
+               except SyntaxError as e:
+                    syntax_errors.append({
+                         "file": rel_path,
+                         "error": f"{e.msg} (line {e.lineno})"
+                    })
+
+          # ---- 4. Lint check for whatever auto-fix couldn't/shouldn't fix ----
+          lint_issues = _run_ruff_check(tmp_dir)
+
 def _run_ruff_fix(tmp_dir: str) -> None:
      """
      Runs `ruff check --fix` in place against the written-out project.
