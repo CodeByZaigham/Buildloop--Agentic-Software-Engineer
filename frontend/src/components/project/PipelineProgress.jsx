@@ -78,5 +78,50 @@ export default function PipelineProgress({ isActive }) {
 
   if (!isActive) return null
 
-  return null
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -20 }}
+      transition={{ duration: 0.5, ease: 'easeOut' }}
+      className="glass p-6 w-full max-w-lg mx-auto"
+    >
+      {/* Header */}
+      <div className="flex items-center gap-3 mb-6">
+        <div className="relative">
+          <motion.div
+            className="w-10 h-10 rounded-xl bg-accent-blue/20 flex items-center justify-center"
+            animate={{ boxShadow: ['0 0 0 0 rgba(59,130,246,0.2)', '0 0 20px 4px rgba(59,130,246,0.15)', '0 0 0 0 rgba(59,130,246,0.2)'] }}
+            transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
+          >
+            <Loader2 className="w-5 h-5 text-accent-blue animate-spin" />
+          </motion.div>
+        </div>
+        <div>
+          <h3 className="text-sm font-semibold text-gray-100">Generating Project</h3>
+          <p className="text-xs text-gray-500">AI pipeline in progress…</p>
+        </div>
+      </div>
+
+      {/* Pipeline Stages */}
+      <div className="space-y-1">
+      </div>
+
+      {/* Elapsed Time */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 0.5 }}
+        className="mt-5 pt-4 border-t border-white/5 flex items-center justify-between"
+      >
+        <span className="text-xs text-gray-600">Elapsed time</span>
+        <span className="text-xs font-mono text-gray-400">{formatTime(elapsedSeconds)}</span>
+      </motion.div>
+
+      {/* Info note */}
+      <p className="text-[10px] text-gray-600 mt-3 text-center leading-relaxed">
+        This may take a few minutes. The AI is writing your entire project.
+      </p>
+    </motion.div>
+  )
 }
