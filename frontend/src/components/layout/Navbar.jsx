@@ -33,6 +33,47 @@ export default function Navbar() {
           </div>
         </Link>
 
+        {/* Right: Navigation Links & System Status */}
+        <div className="flex items-center gap-4 sm:gap-6">
+          <nav className="flex items-center gap-1 sm:gap-2" aria-label="Main Navigation">
+            <Link
+              to="/"
+              className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 ${
+                location.pathname === '/'
+                  ? 'text-white bg-white/5 border border-white/10 shadow-sm'
+                  : 'text-gray-400 hover:text-white hover:bg-white/5'
+              }`}
+            >
+              Home
+            </Link>
+
+            <a
+              href="https://github.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-white/5 transition-all duration-200 group"
+              aria-label="GitHub Repository"
+            >
+              <Github className="w-4 h-4 text-gray-400 group-hover:text-white transition-colors" />
+              <span>GitHub</span>
+              <ExternalLink className="w-3.5 h-3.5 text-gray-500 group-hover:text-gray-300 transition-colors" />
+            </a>
+          </nav>
+
+          <div className="h-4 w-px bg-white/10 hidden xs:block" />
+
+          {/* Online Status Indicator */}
+          <div
+            className="flex items-center gap-2 px-3 py-1 rounded-full bg-accent-emerald/10 border border-accent-emerald/20 text-xs font-medium text-accent-emerald"
+            title="System status: Online"
+          >
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent-emerald opacity-75" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-accent-emerald" />
+            </span>
+            <span className="tracking-wide">Online</span>
+          </div>
+        </div>
       </div>
     </motion.header>
   )
