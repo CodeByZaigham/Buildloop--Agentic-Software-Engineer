@@ -387,6 +387,50 @@ def code_writer(state:AgentState) -> dict:
           Generate every required project file with complete, executable source code.
           """
 
+     else:
+          #this both will be used when regeneration needed or when attempt is greater than 1
+          current_code=state["files"]
+          compilation_review=state["code_review"]
+          human_feedback=state["human_feedback"]
+          user_prompt=f"""
+          Revise the existing project implementation based on the feedback provided
+          below.
+
+          REQUIREMENT ANALYSIS:
+          {analysis}
+
+          PROJECT PLAN:
+          {planning}
+
+          ARCHITECTURE:
+          {architecture}
+
+          API DESIGN:
+          {api_design}
+
+          CURRENT PROJECT FILES:
+          {current_code}
+
+          COMPILATION / LINT CHECK:
+          {compilation_review}
+
+          HUMAN FEEDBACK:
+          {human_feedback}
+
+          Your task is to produce the corrected version of the project.
+
+          Requirements for revision:
+
+          1. Fix every issue identified in the compilation/lint check.
+          2. Address the human feedback if provided.
+          3. Preserve functionality that is already correct.
+          4. Do not introduce unnecessary changes.
+          5. Keep the implementation consistent with the architecture and API design.
+          6. Return the complete updated contents of every project file, not only the
+          files that were changed.
+
+          Return the result using the same file structure specified in the system prompt.
+          """
      # Heaviest prompt in the pipeline (full file contents on revision) -
      # Mistral primary, since its free-tier token budget is far larger than
      # Groq's for this model. Groq is kept as an emergency fallback only.
