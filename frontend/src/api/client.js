@@ -39,3 +39,40 @@ export async function reviewProject(projectId, feedback, signal) {
   )
   return response.data
 }
+
+/**
+ * GET /projects/{projectId}/status — Lightweight poll.
+ */
+export async function getProjectStatus(projectId) {
+  const response = await api.get(`/projects/${projectId}/status`)
+  return response.data
+}
+
+/**
+ * GET /projects/{projectId}/download — Download the zip file.
+ */
+export async function downloadProject(projectId) {
+  const response = await api.get(`/projects/${projectId}/download`, {
+    responseType: 'blob',
+  })
+
+  // Trigger browser download
+  const url = window.URL.createObjectURL(new Blob([response.data]))
+  const link = document.createElement('a')
+  link.href = url
+  link.setAttribute('download', `${projectId}.zip`)
+  document.body.appendChild(link)
+  link.click()
+  link.remove()
+  window.URL.revokeObjectURL(url)
+}
+
+/**
+ * GET /health — Check if the backend is reachable.
+ */
+export async function healthCheck() {
+  const response = await api.get('/health', { timeout: 5000 })
+  return response.data
+}
+
+export default api
