@@ -117,3 +117,54 @@ function Connector({ className = '' }) {
     </div>
   );
 }
+
+export default function WorkflowSection() {
+  // Separate linear steps from branching steps
+  const preSteps = steps.filter((s) => !s.branch && steps.indexOf(s) < 2);
+  const branchTop = steps.find((s) => s.branch === 'top');
+  const branchBottom = steps.find((s) => s.branch === 'bottom');
+  const postSteps = steps.filter(
+    (s) => !s.branch && steps.indexOf(s) >= 4
+  );
+
+  return (
+    <section className="relative px-4 py-24 overflow-hidden">
+      <div className="max-w-6xl mx-auto">
+        {/* Section Title */}
+        <motion.div
+          className="text-center mb-16"
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '-100px' }}
+          transition={{ duration: 0.6 }}
+        >
+          <h2 className="text-3xl sm:text-4xl font-bold text-white">
+            How It{' '}
+            <span className="bg-gradient-to-r from-accent-blue via-accent-purple to-accent-cyan bg-clip-text text-transparent">
+              Works
+            </span>
+          </h2>
+          <p className="mt-4 text-white/50 text-lg max-w-2xl mx-auto">
+            Our multi-agent pipeline takes your idea from concept to
+            production-ready code in minutes.
+          </p>
+        </motion.div>
+
+        {/* Desktop Pipeline (horizontal) */}
+        <div className="hidden lg:block">
+          <div className="flex items-center justify-center gap-2">
+            {/* Pre-branch linear steps */}
+            {preSteps.map((step, i) => (
+              <div key={step.name} className="flex items-center gap-2">
+                <StepNode step={step} index={i} />
+                <Connector />
+              </div>
+            ))}
+
+          </div>
+        </div>
+
+      </div>
+    </section>
+  );
+}
