@@ -17,6 +17,52 @@ from typing import Dict, List
 RUFF_SELECT = "F401,E722,BLE001"
 
 
+def validate_project(files: Dict[str, str], auto_fix: bool = True) -> dict:
+     """
+     Validates a generated project's files for:
+          1. Python syntax correctness (actual compilation)
+          2. Unresolved imports (not stdlib, not local, not in requirements.txt)
+          3. Lint issues via Ruff: unused imports and unhandled/blind exceptions
+
+     If auto_fix is True (default), mechanically-safe issues (currently:
+     unused imports) are fixed automatically via `ruff check --fix` before
+     anything is reported. The corrected file contents are returned under
+     "files" so the caller can persist them - this is the only case where
+     the project moves forward without ever involving an LLM.
+
+     Bare-except / blind-except issues are reported but NOT auto-fixed:
+     deciding what exception to actually catch requires judgment Ruff can't
+     safely make on its own.
+
+     This is intentionally a compile + lint check, not a full test suite -
+     it tells us the code is well-formed and reasonably clean, not that it
+     behaves correctly.
+     """
+     syntax_errors = []
+     unresolved_imports = []
+     lint_issues = []
+     fixed_files = dict(files)
+
+     # ---- 1. Write files to a temp dir so py_compile/ruff can run on real paths ----
+     with tempfile.TemporaryDirectory() as tmp_dir:
+          written_paths = {}
+          for rel_path, content in files.items():
+               full_path = os.path.join(tmp_dir, rel_path)
+               os.makedirs(os.path.dirname(full_path), exist_ok=True)
+               with open(full_path, "w", encoding="utf-8") as f:
+                    f.write(content)
+               written_paths[rel_path] = full_path
+
+          # ---- 2. Auto-fix mechanically-safe issues (unused imports), then
+          #         read back whatever Ruff changed on disk ----
+          if auto_fix:
+               _run_ruff_fix(tmp_dir)
+               for rel_path, full_path in written_paths.items():
+                    if not rel_path.endswith(".py") or not os.path.exists(full_path):
+                         continue
+                    with open(full_path, "r", encoding="utf-8") as f:
+                         fixed_files[rel_path] = f.read()
+
 def _run_ruff_fix(tmp_dir: str) -> None:
      """
      Runs `ruff check --fix` in place against the written-out project.
