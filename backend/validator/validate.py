@@ -43,6 +43,59 @@ def _run_ruff_fix(tmp_dir: str) -> None:
           print(f"[validator] ruff --fix failed to run - continuing without auto-fix: {e}")
 
 
+def _run_ruff_check(tmp_dir: str) -> List[dict]:
+     """
+     Runs Ruff (read-only) against the written-out project and returns a
+     short, normalized list of remaining issues. Only flags unused imports
+     and unhandled/blind exceptions (see RUFF_SELECT) - not a general style
+     linter.
+
+     If Ruff isn't installed in the current environment, the check is
+     skipped rather than failing the whole review (syntax/import checks
+     above still run either way).
+     """
+     if shutil.which("ruff") is None:
+          print("[validator] ruff not found on PATH - skipping lint check "
+               "(run `pip install ruff` to enable it).")
+          return []
+
+     try:
+          result = subprocess.run(
+               [
+                    "ruff", "check", tmp_dir,
+                    "--select", RUFF_SELECT,
+                    "--output-format", "json",
+                    "--no-cache",
+               ],
+               capture_output=True,
+               text=True,
+               timeout=60,
+          )
+     except (subprocess.SubprocessError, OSError) as e:
+          print(f"[validator] ruff failed to run - skipping lint check: {e}")
+          return []
+
+     if not result.stdout.strip():
+          return []
+
+     try:
+          diagnostics = json.loads(result.stdout)
+     except json.JSONDecodeError:
+          print(f"[validator] could not parse ruff output - skipping lint check: {result.stdout[:200]}")
+          return []
+
+     issues = []
+     for d in diagnostics:
+          rel_path = os.path.relpath(d.get("filename", ""), tmp_dir).replace("\\", "/")
+          issues.append({
+               "file": rel_path,
+               "line": d.get("location", {}).get("row"),
+               "code": d.get("code"),
+               "message": d.get("message"),
+          })
+     return issues
+
+
 def _extract_imports(tree: ast.AST) -> List[str]:
      imports = []
      for node in ast.walk(tree):
