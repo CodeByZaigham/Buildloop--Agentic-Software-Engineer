@@ -58,3 +58,16 @@ state = {
 
     "status": "started"
 }
+
+result=app.invoke(state,config=config)
+
+if "__interrupt__" in result:
+    data=result["__interrupt__"][0].value
+    print(data)
+    response=input("\n approve or give feedback: ")
+    result=app.invoke(Command(resume=response),config=config)
+
+if result["status"]=="completed":
+    print(result["deliverable"])
+else:
+    print(result["status"])
