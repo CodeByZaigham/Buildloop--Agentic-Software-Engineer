@@ -170,6 +170,38 @@ export default function ReviewPanel({ reviewData, onApprove, onRevise, isLoading
         </Card>
       )}
 
+      {/* Feedback / decision */}
+      <Card className="space-y-4">
+        <h3 className="text-sm font-semibold text-gray-100">Your Decision</h3>
+        <TextArea
+          value={feedback}
+          onChange={(e) => setFeedback(e.target.value)}
+          placeholder="Leave blank and approve, or describe what should change for another revision…"
+          rows={3}
+          disabled={isLoading}
+        />
+        <div className="flex flex-col sm:flex-row gap-3">
+          <Button
+            variant="success"
+            icon={<ThumbsUp className="w-4 h-4" />}
+            onClick={onApprove}
+            loading={isLoading}
+            className="flex-1"
+          >
+            Approve &amp; Deliver
+          </Button>
+          <Button
+            variant="secondary"
+            icon={<Send className="w-4 h-4" />}
+            onClick={handleRevise}
+            disabled={!feedback.trim()}
+            loading={isLoading}
+            className="flex-1"
+          >
+            Request Revision
+          </Button>
+        </div>
+      </Card>
     </div>
   )
 }
