@@ -1,0 +1,49 @@
+"""
+FastAPI layer around the LangGraph multi-agent pipeline defined in
+graph/edges.py. Kept intentionally thin: this file's job is request/response
+handling and translating LangGraph's interrupt/resume mechanics into plain
+REST calls - all actual agent logic lives in graph/nodes.py.
+
+Run from inside Backend/:
+    uvicorn main:app --reload
+"""
+import sys
+import uuid
+import asyncio
+from pathlib import Path
+
+# Make sure Backend/ itself (not its parent) is on sys.path, regardless of
+# the working directory uvicorn was launched from - this matches how every
+# other module here imports its siblings (`dispatcher.x`, `tools.x`, ...).
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+
+from langgraph.types import Command
+
+from config import settings
+from graph.edges import app as workflow_app
+from schema import (
+    ProjectCreateRequest,
+    ReviewDecisionRequest,
+    ProjectStatusResponse,
+    ReviewPayload,
+)
+
+app = FastAPI(
+    title="AI Software Engineering Agent",
+    description=(
+        "Multi-agent LangGraph pipeline that turns a natural-language "
+        "requirement into a reviewed, downloadable software project."
+    ),
+    version="1.0.0",
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
