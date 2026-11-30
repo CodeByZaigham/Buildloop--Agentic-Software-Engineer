@@ -144,3 +144,49 @@ def _retry_wait_seconds(exc: Exception):
           return float(retry_after) if retry_after is not None else None
      except ValueError:
           return None
+
+def invoke_with_retry(llm, messages: list):
+     """
+     Invoke a chat model, retrying only on rate-limit / transient (5xx,
+     connection) errors, up to LLM_MAX_RETRIES times, with exponential
+     backoff (honoring the API's Retry-After header when it sends one).
+
+     A "too_large" error (the request structurally can't fit - e.g. Groq's
+     free-tier per-minute token cap, or a genuine context-length overflow)
+     is NOT retried - retrying the identical payload against the same
+     provider would just fail again. It's raised immediately as
+     LLMUnavailableError so a caller using invoke_resilient can fail over
+     to a different provider instead. Any other ("fatal") error is raised
+     as-is, unmodified - this is a resilience net, not a way to mask bugs.
+     """
+     attempt = 0
+     model_name = getattr(llm, "model", getattr(llm, "model_name", "llm"))
+
+     while True:
+          try:
+               return llm.invoke(messages)
+          except Exception as exc:
+               kind = classify_llm_error(exc)
+
+               if kind == "too_large":
+                    raise LLMUnavailableError(
+                         f"{model_name}: request doesn't fit this model/tier's token budget ({exc})"
+                    ) from exc
+
+               if kind not in ("rate_limit", "transient"):
+                    raise  # fatal / unknown - don't retry, don't mask it
+
+               if attempt >= settings.LLM_MAX_RETRIES:
+                    raise LLMUnavailableError(
+                         f"{model_name}: still failing ({kind}) after {attempt} retries ({exc})"
+                    ) from exc
+
+               wait = _retry_wait_seconds(exc) if kind == "rate_limit" else None
+               delay = wait if wait else settings.LLM_RETRY_BASE_DELAY * (2 ** attempt)
+               delay += random.uniform(0, 0.5)  # jitter
+               attempt += 1
+               print(
+                    f"[{kind}] {model_name} failed. Retrying in {delay:.1f}s "
+                    f"(attempt {attempt}/{settings.LLM_MAX_RETRIES})"
+               )
+               time.sleep(delay)
