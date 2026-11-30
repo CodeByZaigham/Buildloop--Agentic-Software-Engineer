@@ -129,3 +129,18 @@ class LLMUnavailableError(RuntimeError):
      provider can't fix (too_large), or after every retry has been
      exhausted (rate_limit / transient). Callers can catch this to fall
      back to a different provider - see invoke_resilient."""
+
+# ---------------------------------------------------------------------------
+# Retry (rate-limit + transient errors only) and cross-provider fallback
+# ---------------------------------------------------------------------------
+# Retry count / base backoff are controlled by LLM_MAX_RETRIES and
+# LLM_RETRY_BASE_DELAY in config.py (env-overridable).
+
+def _retry_wait_seconds(exc: Exception):
+     """Returns the API's suggested wait time (Retry-After), if it sent one."""
+     response = getattr(exc, "response", None)
+     retry_after = response.headers.get("retry-after") if response is not None else None
+     try:
+          return float(retry_after) if retry_after is not None else None
+     except ValueError:
+          return None
