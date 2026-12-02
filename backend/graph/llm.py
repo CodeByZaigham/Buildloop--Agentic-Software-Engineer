@@ -210,3 +210,41 @@ def invoke_resilient(primary, fallback, messages: list):
                raise LLMUnavailableError(
                     f"Both providers failed. Primary: {primary_error} | Fallback: {fallback_error}"
                ) from fallback_error
+
+# ---------------------------------------------------------------------------
+# Tool-calling loop (used only by the analyzer & planner nodes)
+# ---------------------------------------------------------------------------
+
+def invoke_with_tools(primary, messages: list, fallback=None, max_tool_iterations: int = 3):
+     """
+     Invoke a tool-bound chat model, executing any web_search tool calls it
+     makes and feeding the results back in, until it returns a final,
+     tool-free answer (or max_tool_iterations is hit). If `fallback` is
+     given, each step is resilient (see invoke_resilient) instead of tied
+     to a single provider.
+     """
+     conversation = list(messages)
+
+     def _call(msgs):
+          if fallback is not None:
+               return invoke_resilient(primary, fallback, msgs)
+          return invoke_with_retry(primary, msgs)
+
+     for _ in range(max_tool_iterations):
+          response = _call(conversation)
+
+          if not getattr(response, "tool_calls", None):
+               return response
+
+          conversation.append(response)
+          for call in response.tool_calls:
+               tool = TOOLS_BY_NAME.get(call["name"])
+               try:
+                    result = tool.invoke(call["args"]) if tool else f"Unknown tool: {call['name']}"
+               except Exception as exc:
+                    result = f"Tool '{call['name']}' failed: {exc}"
+               conversation.append(ToolMessage(content=str(result), tool_call_id=call["id"]))
+
+     # Model kept calling tools past the budget - force a final, tool-free answer.
+     conversation.append(("human", "Stop calling tools now and return only the final JSON answer."))
+     return _call(conversation)
