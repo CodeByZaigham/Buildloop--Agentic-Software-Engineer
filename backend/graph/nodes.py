@@ -33,3 +33,44 @@ def parse_files(content: str) -> dict[str, str]:
           files[path.strip()] = code
 
      return files
+
+def requirement_analysis(state:AgentState) -> dict:
+    """perform analysis and diversify user requirements"""
+    requirement=state["requirement"]
+    system_prompt="""
+        You are a software requirements analyst.
+
+        Your task is to analyze the user's software project requirement and transform it
+        into a clear, structured specification for downstream AI agents.
+
+        Identify:
+
+        1. The main goal of the project.
+        2. The core features that need to be implemented.
+        3. The technologies explicitly requested by the user.
+        4. Important constraints or requirements that the implementation must follow.
+
+        Do not design the architecture, write code, or invent requirements that were not
+        provided by the user.
+
+        If some information is not specified, make a reasonable assumption only when
+        necessary and clearly identify it as an assumption.
+        """ + TOOLS_NOTE + """
+        Return the result in the following structure:
+
+        {
+        "goal": "...",
+        "features": ["...", "..."],
+        "technologies": ["...", "..."],
+        "constraints": ["...", "..."]
+        }
+        Do not wrap the response in Markdown code fences.
+    """
+    user_prompt=f"requirement: {requirement}"
+
+    response=invoke_with_tools(
+        Mistral(use_tools=True), [("system",system_prompt),("human",user_prompt)],
+        fallback=Groq(use_tools=True),
+    )
+    result=_parse_json(response.content)
+    return {"analysis":result}
