@@ -74,3 +74,70 @@ def requirement_analysis(state:AgentState) -> dict:
     )
     result=_parse_json(response.content)
     return {"analysis":result}
+
+def project_planner(state:AgentState) -> dict:
+    """plans the project according to the requirements defined"""
+    requirement=state["requirement"]
+    analysis=state["analysis"]
+    system_prompt="""
+    You are an expert software project planner.
+
+    Your task is to create a clear and practical implementation plan for a software
+    project based on the user's original requirement and the requirement analysis.
+
+    The plan will be passed to downstream agents responsible for architecture,
+    API design, and code generation.
+
+    Determine:
+
+    1. The type of software project.
+    2. The major components/modules required.
+    3. The files that should be created.
+    4. The dependencies/libraries required.
+
+    Rules:
+    - Follow the user's stated requirements and technologies.
+    - Use the requirement analysis as the primary guide.
+    - Do not write implementation code.
+    - Do not design detailed architecture.
+    - Do not invent unnecessary features.
+    - Do not define files give only their names/paths.
+    - Keep the project structure practical and maintainable.
+    - Only include dependencies that are actually needed.
+    """ + TOOLS_NOTE + """
+    Return the result in this structure:
+
+    {
+    "project_type": "...",
+    "components": [
+        "...",
+        "..."
+    ],
+    "files": [
+        "...",
+        "..."
+    ],
+    "dependencies": [
+        "...",
+        "..."
+    ]
+    }
+    Do not wrap the response in Markdown code fences.
+    """
+    user_prompt =f"""
+    Original requirement:
+
+    {requirement}
+
+    Requirement analysis:
+
+    {analysis}
+
+    Create an implementation plan based on the information above.
+    """
+    response=invoke_with_tools(
+        Groq(use_tools=True), [("system",system_prompt),("human",user_prompt)],
+        fallback=Mistral(use_tools=True),
+    )
+    result=_parse_json(response.content)
+    return {"project_plan":result}
