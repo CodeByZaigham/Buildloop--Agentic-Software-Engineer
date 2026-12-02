@@ -17,3 +17,19 @@ def _parse_json(content: str) -> dict:
     for the actual (json_repair-backed) parsing logic."""
     return parse_llm_json(content)
 
+#To map code files into the dictionary.
+def parse_files(content: str) -> dict[str, str]:
+     pattern = r"<FILE>\s*(.*?)\s*<CONTENT>\s*(.*?)\s*</CONTENT>\s*</FILE>"
+
+     matches = re.findall(
+          pattern,
+          content,
+          re.DOTALL
+     )
+
+     files = {}
+
+     for path, code in matches:
+          files[path.strip()] = code
+
+     return files

@@ -29,6 +29,16 @@ def Mistral(use_tools: bool = False) -> ChatMistralAI:
      llm = ChatGroq(model="openai/gpt-oss-120b")
      return llm.bind_tools(TOOLS) if use_tools else llm
 
+
+# ---------------------------------------------------------------------------
+# Robust JSON parsing
+# ---------------------------------------------------------------------------
+# Models routinely wrap their JSON in prose ("Here's the analysis: {...}"),
+# Markdown fences, trailing commas, or cut it off mid-object when they hit a
+# token limit. json.loads chokes on all of that, so we try it as a fast path
+# for well-formed output and fall back to json_repair (which is specifically
+# built to recover from exactly these LLM-shaped mistakes) otherwise.
+
 def parse_llm_json(content: str) -> dict:
      """
      Parse a JSON object out of a raw LLM response, tolerating leading/
@@ -65,6 +75,7 @@ def parse_llm_json(content: str) -> dict:
           f"First 300 chars:\n{text[:300]!r}"
      )
 
+
 # ---------------------------------------------------------------------------
 # Error classification
 # ---------------------------------------------------------------------------
@@ -89,11 +100,13 @@ _TOO_LARGE_HINTS = (
      "prompt is too long",
 )
 
+
 def _status_code(exc: Exception):
      response = getattr(exc, "response", None)
      if response is not None:
           return getattr(response, "status_code", None)
      return getattr(exc, "status_code", None)
+
 
 def _error_text(exc: Exception) -> str:
      """Best-effort extraction of everything that might describe the error,
@@ -110,6 +123,7 @@ def _error_text(exc: Exception) -> str:
           parts.append(str(body))
      return " ".join(parts).lower()
 
+
 def classify_llm_error(exc: Exception) -> str:
      status = _status_code(exc)
      text = _error_text(exc)
@@ -124,11 +138,13 @@ def classify_llm_error(exc: Exception) -> str:
           return "transient"
      return "fatal"
 
+
 class LLMUnavailableError(RuntimeError):
      """Raised when an LLM call fails in a way retries on that same
      provider can't fix (too_large), or after every retry has been
      exhausted (rate_limit / transient). Callers can catch this to fall
      back to a different provider - see invoke_resilient."""
+
 
 # ---------------------------------------------------------------------------
 # Retry (rate-limit + transient errors only) and cross-provider fallback
@@ -144,6 +160,7 @@ def _retry_wait_seconds(exc: Exception):
           return float(retry_after) if retry_after is not None else None
      except ValueError:
           return None
+
 
 def invoke_with_retry(llm, messages: list):
      """
@@ -191,6 +208,7 @@ def invoke_with_retry(llm, messages: list):
                )
                time.sleep(delay)
 
+
 def invoke_resilient(primary, fallback, messages: list):
      """
      Try `primary` (with its own full retry budget via invoke_with_retry).
@@ -210,6 +228,7 @@ def invoke_resilient(primary, fallback, messages: list):
                raise LLMUnavailableError(
                     f"Both providers failed. Primary: {primary_error} | Fallback: {fallback_error}"
                ) from fallback_error
+
 
 # ---------------------------------------------------------------------------
 # Tool-calling loop (used only by the analyzer & planner nodes)
