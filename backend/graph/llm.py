@@ -190,3 +190,23 @@ def invoke_with_retry(llm, messages: list):
                     f"(attempt {attempt}/{settings.LLM_MAX_RETRIES})"
                )
                time.sleep(delay)
+
+def invoke_resilient(primary, fallback, messages: list):
+     """
+     Try `primary` (with its own full retry budget via invoke_with_retry).
+     If it ultimately can't deliver - retries exhausted, or a too_large
+     error that retries can't fix anyway - automatically fall back to
+     `fallback` (with its own fresh retry budget) instead of failing the
+     whole node.
+     """
+     try:
+          return invoke_with_retry(primary, messages)
+     except LLMUnavailableError as primary_error:
+          fallback_name = getattr(fallback, "model", getattr(fallback, "model_name", "fallback llm"))
+          print(f"[fallback] primary LLM unavailable ({primary_error}); retrying with {fallback_name}")
+          try:
+               return invoke_with_retry(fallback, messages)
+          except LLMUnavailableError as fallback_error:
+               raise LLMUnavailableError(
+                    f"Both providers failed. Primary: {primary_error} | Fallback: {fallback_error}"
+               ) from fallback_error
